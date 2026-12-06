@@ -65,10 +65,15 @@ export class PqSigner {
     constructor(seed: string, chainId: number = 55) {
         this.chainId = chainId;
 
-        // The node's seed is a base58-encoded 32-byte string (KeyPair.fromSeed).
-        // It derives keys as: sha256(base58Decode(seed)) -> ML-DSA keygen, so we mirror that here.
-        const seedBytes = libs.crypto.base58Decode(seed);
-        const xi = libs.crypto.sha256(seedBytes);
+        // The node's genesis generator derives accounts from a 15-word seed-text via
+        // Wallet.generateNewAccount(utf8(seedText), nonce=0):
+        //   accountSeed  = keccak256(blake2b256([nonce(4) + utf8(seedText)]))
+        //   keygen seed  = sha256(accountSeed)
+        //   publicKey    = ML-DSA keygen(keygen seed)
+        const seedBytes = libs.crypto.stringToBytes(seed);
+        const withNonce = concatBytes(Uint8Array.from([0, 0, 0, 0]), seedBytes);
+        const accountSeed = libs.crypto.keccak(libs.crypto.blake2b(withNonce));
+        const xi = libs.crypto.sha256(accountSeed);
         this.keyPair = ml_dsa87.keygen(xi);
 
         this.publicKey = libs.crypto.base58Encode(this.keyPair.publicKey);

@@ -885,7 +885,7 @@ class Wallet {
 
     async register() {
         if (passwordsEqual("password2", "password3", "pMessage1")) {
-            var seed = libs.crypto.base58Encode(libs.crypto.randomBytes(32));
+            var seed = libs.crypto.randomSeed();
             var s = localStorage.getItem('seedTemp'); 
             if (s != null) {
                 seed = s;
@@ -906,7 +906,7 @@ class Wallet {
             var seed = $("#seedWords1").val();
             seed = seed?.toString();
             if (seed) {
-                seed = seed.replace("\r", "").replace("\n", "").trim();
+                seed = seed.trim().replace(/\s+/g, " ");
                 await this.initWaves(seed);
                 var p = $("#password4").val();
                 this.encryptSeed(seed, p);
