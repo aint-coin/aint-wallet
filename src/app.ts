@@ -1,6 +1,5 @@
-import { Signer } from '@waves/signer';
 import { libs } from '@waves/waves-transactions';
-import { ProviderSeed } from '@waves/provider-seed';
+import { PqSigner } from './pq-signer';
 var QRCode = require('qrcode');
 import $ from "jquery";
 import "regenerator-runtime/runtime.js";
@@ -13,10 +12,8 @@ class Wallet {
     private referral;
     private seed;
     private sessionSeed;
-    private user;
     private signer;
     private signerWaves;
-    private provider;
     private seedSaved;
     private openMine;
     private captchaId;
@@ -161,7 +158,7 @@ class Wallet {
     }
 
     initMiningSection() {
-        $.getJSON("https://nodes.aintchain.com/node/status", function (data) {
+        $.getJSON("http://localhost:6869/node/status", function (data) {
             var currentHeight = data.blockchainHeight;
             wallet.loadWalletHeight(currentHeight);
         });
@@ -171,9 +168,9 @@ class Wallet {
 
     // updateBlocks() {
     //     console.log("updateblocks");
-    //     $.getJSON("https://nodes.aintchain.com/node/status", function (data) {
+    //     $.getJSON("http://localhost:6869/node/status", function (data) {
     //         var currentHeight = data.blockchainHeight;
-    //         $.getJSON("https://nodes.aintchain.com/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a?key=" + wallet.address, function (data) {
+    //         $.getJSON("http://localhost:6869/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a?key=" + wallet.address, function (data) {
     //             if (data.length > 0) {
     //                 var miningData = data[0].value;
     //                 var mdSplit = miningData.split("__")
@@ -223,7 +220,7 @@ class Wallet {
 
     loadWalletHeight(currentHeight: number) {
         if (this.walletHeight == 0) {
-            $.getJSON("https://nodes.aintchain.com/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a?key=" + wallet.address, function (data) {
+            $.getJSON("http://localhost:6869/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a?key=" + wallet.address, function (data) {
                 if (data.length > 0) {
                     var miningData = data[0].value;
                     var mdSplit = miningData.split("__")
@@ -888,7 +885,7 @@ class Wallet {
 
     async register() {
         if (passwordsEqual("password2", "password3", "pMessage1")) {
-            var seed = libs.crypto.randomSeed();
+            var seed = libs.crypto.base58Encode(libs.crypto.randomBytes(32));
             var s = localStorage.getItem('seedTemp'); 
             if (s != null) {
                 seed = s;
@@ -1458,7 +1455,7 @@ class Wallet {
     }
 
     async loadAintInfo() {
-        $.getJSON("https://nodes.aintchain.com/addresses/data/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW", function (data) {
+        $.getJSON("http://localhost:6869/addresses/data/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW", function (data) {
             data.forEach(function (entry) {
                 if (entry.key == "%s__price") {
                     var price = parseFloat(entry.value) / 100000000;
@@ -1476,7 +1473,7 @@ class Wallet {
             });
         });
 
-        $.getJSON("https://nodes.aintchain.com/assets/balance/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW/9tZso8WvrB2YR5SA7RyCnsLcKjTZBGtQq49Js8cczeyb", function (data) {
+        $.getJSON("http://localhost:6869/assets/balance/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW/9tZso8WvrB2YR5SA7RyCnsLcKjTZBGtQq49Js8cczeyb", function (data) {
             var total = parseFloat(data.balance) / 100000000;
             $("#aintTotal").val(total.toFixed(8));
         });
@@ -1622,11 +1619,11 @@ class Wallet {
 
     async populateTokens() {
         var tokenData;
-        await $.getJSON("https://nodes.aintchain.com/addresses/data/3ADqaKZpZrEEBSjZKqNemWrG3jzYUdUUYpi", function(data) {
+        await $.getJSON("http://localhost:6869/addresses/data/3ADqaKZpZrEEBSjZKqNemWrG3jzYUdUUYpi", function(data) {
             tokenData = data;
         });
 
-        $.getJSON("https://nodes.aintchain.com/assets/balance/" + this.address, function(data) {
+        $.getJSON("http://localhost:6869/assets/balance/" + this.address, function(data) {
             $.each(data.balances, function(i, b) {
                 var amount = b.balance / (10 ** b.issueTransaction.decimals);
                 var tokenListed = wallet.isTokenListed(tokenData, b.assetId);
@@ -1650,31 +1647,11 @@ class Wallet {
     }
 
     private async initWaves(seed) {
-        this.signer = new Signer({
-            NODE_URL: 'https://nodes.aintchain.com',
-        });
-        this.provider = new ProviderSeed(seed);
-        this.provider.connect({
-            NODE_URL: 'https://nodes.aintchain.com',
-            NETWORK_BYTE: 55,
-        });
-        this.signer.setProvider(this.provider);
-        this.user = await this.signer.login();
-        this.address = this.user.address;
+        this.signer = new PqSigner(seed, 55);
+        this.address = this.signer.address;
 
-
-        this.signerWaves = new Signer({
-            NODE_URL: 'https://nodes.wavesplatform.com',
-        });
-        var providerW = new ProviderSeed(seed);
-        providerW.connect({
-            NODE_URL: 'https://nodes.wavesplatform.com',
-            NETWORK_BYTE: 87,
-        });
-
-        this.signerWaves.setProvider(providerW);
-        var userW = await this.signerWaves.login();
-        this.addressWaves = userW.address;
+        this.signerWaves = new PqSigner(seed, 87);
+        this.addressWaves = this.signerWaves.address;
     }
 
     private encryptSeed(seed, password) {
@@ -1764,7 +1741,7 @@ class Wallet {
             });
         });
 
-        // $.getJSON("https://nodes.aintchain.com/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a", function(data){
+        // $.getJSON("http://localhost:6869/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a", function(data){
         //     data.forEach(function (entry) {
         //         try {
         //             var height = entry.value.split("__")[1];
@@ -1780,13 +1757,13 @@ class Wallet {
     }
 
     async getAdNumber() {
-        $.getJSON("https://nodes.aintchain.com/addresses/data/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW/%25s__adnum", function (data) {
+        $.getJSON("http://localhost:6869/addresses/data/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW/%25s__adnum", function (data) {
             $("#buttonCode").attr("href", "https://t.me/AnoteAds/" + data.value);
         });
     }
 
     private async checkAlias() {
-        $.getJSON("https://nodes.aintchain.com/alias/by-address/" + this.address, function (data) {
+        $.getJSON("http://localhost:6869/alias/by-address/" + this.address, function (data) {
             if (data.length > 0) {
                 var alias = String(data[0]).replace("alias:7:", "");
                 $("#alias").val(alias);
@@ -1799,7 +1776,7 @@ class Wallet {
 
     private async populateStaking() {
         var stakingKey = "%25s__" + wallet.address;
-        $.getJSON("https://nodes.aintchain.com/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
+        $.getJSON("http://localhost:6869/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
             var amountStaked = 0.0;
             if (data.length > 0) {
                 amountStaked = parseFloat(data[0].value.split("__")[1]) / 100000000;
@@ -1823,7 +1800,7 @@ class Wallet {
                 // console.log(wallet.aintPrice);
                 // console.log(amountFromAint);
 
-                $.getJSON("https://nodes.aintchain.com/addresses/data/3AR11vcAeEfWFMTKbcxTo79LcbH7uSmhftZ?key=" + stakingKey, function (data1) {
+                $.getJSON("http://localhost:6869/addresses/data/3AR11vcAeEfWFMTKbcxTo79LcbH7uSmhftZ?key=" + stakingKey, function (data1) {
                     var amountStakedAint = 0.0;
                     if (data1.length > 0) {
                         amountStakedAint = parseFloat(data1[0].value.split("__")[1]) / 100000000;
@@ -1840,7 +1817,7 @@ class Wallet {
             });
         });
 
-        $.getJSON("https://nodes.aintchain.com/addresses/data/3AR11vcAeEfWFMTKbcxTo79LcbH7uSmhftZ?key=" + stakingKey, function (data) {
+        $.getJSON("http://localhost:6869/addresses/data/3AR11vcAeEfWFMTKbcxTo79LcbH7uSmhftZ?key=" + stakingKey, function (data) {
             var amountStaked = 0.0;
             if (data.length > 0) {
                 amountStaked = parseFloat(data[0].value.split("__")[1]) / 100000000;
@@ -1848,7 +1825,7 @@ class Wallet {
             $("#stakedAmountAnote").val(amountStaked.toFixed(8));
         });
 
-        $.getJSON("https://nodes.aintchain.com/addresses/data/3AVTze8bR1SqqMKv3uLedrnqCuWpdU7GZwX", function (data) {
+        $.getJSON("http://localhost:6869/addresses/data/3AVTze8bR1SqqMKv3uLedrnqCuWpdU7GZwX", function (data) {
             var showNodeStake = false;
             var buttonNum = 0;
             $("#dropdownMenu2").html("");
@@ -1865,7 +1842,7 @@ class Wallet {
                         $("#dropdownMenuButton2").html(this.innerHTML);
                         wallet.stakeType = this.innerHTML.replace("Node: ", "");
                         var stakingKey = "%25s__" + wallet.stakeType;
-                        $.getJSON("https://nodes.aintchain.com/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
+                        $.getJSON("http://localhost:6869/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
                             var amountStaked = 0.0;
                             if (data.length > 0) {
                                 amountStaked = parseFloat(data[0].value.split("__")[1]) / 100000000;
@@ -1887,7 +1864,7 @@ class Wallet {
 
     private async checkReferral() {
         if (this.referral && this.referral.length > 0 && !this.referral.startsWith("3A") && this.referral != undefined) {
-            $.getJSON("https://nodes.aintchain.com/alias/by-alias/" + this.referral, function (data) {
+            $.getJSON("http://localhost:6869/alias/by-alias/" + this.referral, function (data) {
                 if (data.address) {
                     wallet.referral = data.address;
                     localStorage.removeItem("referral");
@@ -1948,17 +1925,8 @@ class Wallet {
         if (password) {
             try {
                 var seed = libs.crypto.decryptSeed(this.seed, String(password));
-                var signer = new Signer({
-                    NODE_URL: 'https://nodes.aintchain.com',
-                });
-                var provider = new ProviderSeed(seed);
-                provider.connect({
-                    NODE_URL: 'https://nodes.aintchain.com',
-                    NETWORK_BYTE: 55,
-                });
-                signer.setProvider(provider);
-                var user = await signer.login();
-                if (this.address == user.address) {
+                var signer = new PqSigner(seed, 55);
+                if (this.address == signer.address) {
                     return true;
                 } else {
                     return false;
@@ -2305,7 +2273,7 @@ $("#aintButton").on("click", function () {
 //     wallet.stakeType = "mobile";
 //     $("#dropdownMenuButton2").html("Mobile Mining");
 //     var stakingKey = "%25s__" + wallet.getAddress();
-//     $.getJSON("https://nodes.aintchain.com/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
+//     $.getJSON("http://localhost:6869/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
 //         var amountStaked = 0.0;
 //         if (data.length > 0) {
 //             amountStaked = parseFloat(data[0].value.split("__")[1]) / 100000000;
