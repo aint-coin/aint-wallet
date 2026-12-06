@@ -1,4 +1,4 @@
-import { libs } from '@waves/waves-transactions';
+import { base58Encode, stringToBytes, randomSeed, encryptSeed, decryptSeed } from './crypto';
 import { PqSigner } from './pq-signer';
 var QRCode = require('qrcode');
 import $ from "jquery";
@@ -281,7 +281,7 @@ class Wallet {
                 assetId: assetId,
                 feeAssetId: assetId,
                 fee: fee,
-                attachment: libs.crypto.base58Encode(libs.crypto.stringToBytes('collect'))
+                attachment: base58Encode(stringToBytes('collect'))
             }).broadcast();
             if (address == AINTADDRESS) {
                 $("#pMessage11").fadeOut(function () {
@@ -322,11 +322,11 @@ class Wallet {
             var pv = await this.passwordValid(p);
             if (pv) {
                 try {
-                    var seed = libs.crypto.decryptSeed(this.seed, String(p));
+                    var seed = decryptSeed(this.seed, String(p));
                     await this.initWaves(seed);
                     var d = new Date();
                     d.setHours(d.getHours() + 1)
-                    this.sessionSeed = libs.crypto.encryptSeed(String(seed), this.address);
+                    this.sessionSeed = encryptSeed(String(seed), this.address);
                     Cookies.set("sessionSeed", this.sessionSeed, { expires: d });
                     this.populateData();
                     this.checkTelegram();
@@ -538,7 +538,7 @@ class Wallet {
                 $("#password9").val("");
                 if (passwordsEqual("password6", "password7", "pMessage6")) {
                     $("#pMessage6").hide();
-                    var seed = libs.crypto.decryptSeed(this.seed, String(p));
+                    var seed = decryptSeed(this.seed, String(p));
                     var newPass = $("#password6").val();
                     this.encryptSeed(seed, newPass);
                     this.setCookies();
@@ -566,7 +566,7 @@ class Wallet {
         var p = $("#password8").val();
         var pv = await this.passwordValid(p);
         if (pv) {
-            var seed = libs.crypto.decryptSeed(this.seed, String(p));
+            var seed = decryptSeed(this.seed, String(p));
             $("#seedWords2").val(seed);
             $("#buttonSeedCopy").prop('disabled', false);
             $("#password8").val("");
@@ -629,7 +629,7 @@ class Wallet {
     
                     var attachment = "";
                     if (recipient.startsWith('0x')) {
-                        attachment = libs.crypto.base58Encode(libs.crypto.stringToBytes(recipient));
+                        attachment = base58Encode(stringToBytes(recipient));
                         recipient = "3AQT89sRrWHqPSwrpfJAj3Yey7BCBTAy4jT";
                         if (amount > 2) {
                             amount = 2;
@@ -789,7 +789,7 @@ class Wallet {
     async sendMintedAint(amount: Number) {
         var fee = 100000;
         try {
-            var attachment = libs.crypto.base58Encode(libs.crypto.stringToBytes(this.address));
+            var attachment = base58Encode(stringToBytes(this.address));
             var recipient = "3PHGRfLy5E4fRcpKbSipvZZN9FKSNCaNCh6";
             var transferOpts = {
                 amount: amount,
@@ -885,7 +885,7 @@ class Wallet {
 
     async register() {
         if (passwordsEqual("password2", "password3", "pMessage1")) {
-            var seed = libs.crypto.randomSeed();
+            var seed = randomSeed();
             var s = localStorage.getItem('seedTemp'); 
             if (s != null) {
                 seed = s;
@@ -1655,12 +1655,12 @@ class Wallet {
     }
 
     private encryptSeed(seed, password) {
-        this.seed = libs.crypto.encryptSeed(String(seed), String(password));
-        this.sessionSeed = libs.crypto.encryptSeed(String(seed), this.address);
+        this.seed = encryptSeed(String(seed), String(password));
+        this.sessionSeed = encryptSeed(String(seed), this.address);
     }
 
     private decryptSeedSession(): string {
-        var seed = libs.crypto.decryptSeed(this.sessionSeed, this.address);
+        var seed = decryptSeed(this.sessionSeed, this.address);
         return seed;
     }
 
@@ -1924,7 +1924,7 @@ class Wallet {
     private async passwordValid(password): Promise<boolean> {
         if (password) {
             try {
-                var seed = libs.crypto.decryptSeed(this.seed, String(password));
+                var seed = decryptSeed(this.seed, String(password));
                 var signer = new PqSigner(seed, 55);
                 if (this.address == signer.address) {
                     return true;

@@ -1,5 +1,6 @@
 import { ml_dsa87 } from '@noble/post-quantum/ml-dsa.js';
-import { libs } from '@waves/waves-transactions';
+import { binary } from '@waves/marshall';
+import { stringToBytes, keccak, blake2b256, sha256Bytes, base58Encode, buildAddress } from './crypto';
 
 // Post-quantum Waves node compatibility (FIPS 204 ML-DSA-87 / Dilithium).
 //
@@ -70,16 +71,14 @@ export class PqSigner {
         //   accountSeed  = keccak256(blake2b256([nonce(4) + utf8(seedText)]))
         //   keygen seed  = sha256(accountSeed)
         //   publicKey    = ML-DSA keygen(keygen seed)
-        const seedBytes = libs.crypto.stringToBytes(seed);
+        const seedBytes = stringToBytes(seed);
         const withNonce = concatBytes(Uint8Array.from([0, 0, 0, 0]), seedBytes);
-        const accountSeed = libs.crypto.keccak(libs.crypto.blake2b(withNonce));
-        const xi = libs.crypto.sha256(accountSeed);
+        const accountSeed = keccak(blake2b256(withNonce));
+        const xi = sha256Bytes(accountSeed);
         this.keyPair = ml_dsa87.keygen(xi);
 
-        this.publicKey = libs.crypto.base58Encode(this.keyPair.publicKey);
-        this.address = libs.crypto.base58Encode(
-            libs.crypto.buildAddress(this.keyPair.publicKey, chainId)
-        );
+        this.publicKey = base58Encode(this.keyPair.publicKey);
+        this.address = base58Encode(buildAddress(this.keyPair.publicKey, chainId));
     }
 
     login(): Promise<{ address: string; publicKey: string }> {
@@ -126,9 +125,9 @@ export class PqSigner {
         return {
             broadcast: async (): Promise<any[]> => {
                 const tx = self.buildTx(kind, params);
-                const body = libs.marshall.binary.serializeTx(tx);
+                const body = binary.serializeTx(tx);
                 const signature = ml_dsa87.sign(body, self.keyPair.secretKey, { extraEntropy: false });
-                tx.proofs = [libs.crypto.base58Encode(signature)];
+                tx.proofs = [base58Encode(signature)];
                 tx.id = self.txId(kind, tx, body);
                 const result = await self.post('/transactions/broadcast', tx);
                 return [result];
@@ -188,18 +187,18 @@ export class PqSigner {
     private txId(kind: 'transfer' | 'invoke' | 'alias', tx: any, body: Uint8Array): string {
         if (kind === 'alias') {
             // Legacy Waves alias id: blake2b256([type] + alias.bytes)
-            const aliasNameBytes = libs.crypto.stringToBytes(tx.alias);
+            const aliasNameBytes = stringToBytes(tx.alias);
             const aliasBytes = concatBytes(
                 Uint8Array.from([2]),
                 Uint8Array.from([this.chainId]),
                 shortBytes(aliasNameBytes.length),
                 aliasNameBytes
             );
-            return libs.crypto.base58Encode(
-                libs.crypto.blake2b(concatBytes(Uint8Array.from([TX_TYPE.ALIAS]), aliasBytes))
+            return base58Encode(
+                blake2b256(concatBytes(Uint8Array.from([TX_TYPE.ALIAS]), aliasBytes))
             );
         }
-        return libs.crypto.base58Encode(libs.crypto.blake2b(body));
+        return base58Encode(blake2b256(body));
     }
 
     private async get(url: string): Promise<any> {
