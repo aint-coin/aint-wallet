@@ -6,9 +6,9 @@
 import { sha256 } from '@noble/hashes/sha2.js';
 import { blake2b } from '@noble/hashes/blake2.js';
 import { keccak_256 } from '@noble/hashes/sha3.js';
-import { md5 } from '@noble/hashes/legacy.js';
-import { bytesToHex, utf8ToBytes, concatBytes, randomBytes } from '@noble/hashes/utils.js';
-import { cbc } from '@noble/ciphers/aes.js';
+import { pbkdf2 } from '@noble/hashes/pbkdf2.js';
+import { utf8ToBytes, concatBytes, randomBytes } from '@noble/hashes/utils.js';
+import { gcm } from '@noble/ciphers/aes.js';
 import { seedWordsList } from './seed-words';
 
 export function stringToBytes(str: string): Uint8Array {
@@ -103,7 +103,15 @@ export function randomSeed(): string {
     return words.join(' ');
 }
 
-// ---- seed encryption (AES-256-CBC, compatible with the original wallet format) ----
+// ---- seed encryption (PBKDF2-HMAC-SHA256 + AES-256-GCM) ----
+// Modern authenticated encryption for the locally-stored seed. Format (base64):
+//   [version(1)] [iterations(4, BE)] [salt(16)] [nonce(12)] [ciphertext || tag(16)]
+const SEED_ENC_VERSION = 1;
+const SEED_ENC_ITERATIONS = 210000;
+const SEED_ENC_SALT_LEN = 16;
+const SEED_ENC_NONCE_LEN = 12;
+const SEED_ENC_HEADER_LEN = 1 + 4 + SEED_ENC_SALT_LEN + SEED_ENC_NONCE_LEN;
+
 function base64Encode(bytes: Uint8Array): string {
     let binary = '';
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
@@ -117,43 +125,36 @@ function base64Decode(str: string): Uint8Array {
     return bytes;
 }
 
-function strengthenPassword(password: string, rounds: number = 5000): string {
-    let p = password;
-    while (rounds-- > 0) p = bytesToHex(sha256(utf8ToBytes(p)));
-    return p;
+export function encryptSeed(seed: string, password: string): string {
+    const salt = randomBytes(SEED_ENC_SALT_LEN);
+    const nonce = randomBytes(SEED_ENC_NONCE_LEN);
+    const key = pbkdf2(sha256, utf8ToBytes(password), salt, { c: SEED_ENC_ITERATIONS, dkLen: 32 });
+    const ciphertext = gcm(key, nonce).encrypt(utf8ToBytes(seed)); // ciphertext || 16-byte tag
+
+    const header = new Uint8Array(SEED_ENC_HEADER_LEN);
+    header[0] = SEED_ENC_VERSION;
+    header[1] = (SEED_ENC_ITERATIONS >>> 24) & 0xff;
+    header[2] = (SEED_ENC_ITERATIONS >>> 16) & 0xff;
+    header[3] = (SEED_ENC_ITERATIONS >>> 8) & 0xff;
+    header[4] = SEED_ENC_ITERATIONS & 0xff;
+    header.set(salt, 5);
+    header.set(nonce, 5 + SEED_ENC_SALT_LEN);
+
+    return base64Encode(concatBytes(header, ciphertext));
 }
 
-// OpenSSL EVP_BytesToKey (MD5) — kept for backward compatibility with stored seeds.
-function evpKdf(passphrase: Uint8Array, salt: Uint8Array, outputLen: number = 48): Uint8Array {
-    const passPlusSalt = concatBytes(passphrase, salt);
-    const out = new Uint8Array(outputLen);
-    let key = new Uint8Array(0);
-    let off = 0;
-    while (off < outputLen) {
-        key = md5(concatBytes(key, passPlusSalt));
-        const n = Math.min(key.length, outputLen - off);
-        out.set(key.subarray(0, n), off);
-        off += n;
-    }
-    return out;
-}
+export function decryptSeed(encryptedSeed: string, password: string): string {
+    const data = base64Decode(encryptedSeed);
+    if (data.length < SEED_ENC_HEADER_LEN) throw new Error('Invalid encrypted seed');
+    if (data[0] !== SEED_ENC_VERSION) throw new Error('Unsupported seed encryption version');
 
-export function encryptSeed(seed: string, password: string, rounds: number = 5000): string {
-    const passphrase = strengthenPassword(password, rounds);
-    const salt = randomBytes(8);
-    const keyIv = evpKdf(utf8ToBytes(passphrase), salt);
-    const cipher = cbc(keyIv.slice(0, 32), keyIv.slice(32, 48));
-    const encrypted = cipher.encrypt(utf8ToBytes(seed));
-    return base64Encode(concatBytes(utf8ToBytes('Salted__'), salt, encrypted));
-}
+    const iterations = ((data[1] << 24) | (data[2] << 16) | (data[3] << 8) | data[4]) >>> 0;
+    const salt = data.slice(5, 5 + SEED_ENC_SALT_LEN);
+    const nonce = data.slice(5 + SEED_ENC_SALT_LEN, 5 + SEED_ENC_SALT_LEN + SEED_ENC_NONCE_LEN);
+    const ciphertext = data.slice(SEED_ENC_HEADER_LEN);
 
-export function decryptSeed(encryptedSeed: string, password: string, rounds: number = 5000): string {
-    const passphrase = strengthenPassword(password, rounds);
-    const encBytes = base64Decode(encryptedSeed);
-    const salt = encBytes.slice(8, 16);
-    const keyIv = evpKdf(utf8ToBytes(passphrase), salt);
-    const cipher = cbc(keyIv.slice(0, 32), keyIv.slice(32, 48));
-    const decrypted = cipher.decrypt(encBytes.slice(16));
-    return new TextDecoder().decode(decrypted);
+    const key = pbkdf2(sha256, utf8ToBytes(password), salt, { c: iterations, dkLen: 32 });
+    const plaintext = gcm(key, nonce).decrypt(ciphertext); // throws on wrong password / tampering
+    return new TextDecoder().decode(plaintext);
 }
 
