@@ -1,0 +1,168 @@
+{
+  "lang": "en",
+  "html": {
+    "title": "Aint Wallet",
+    "description": "Aint Wallet | AINT crypto currencies can be mined, sent, received, exchanged or sold and used right from the start to purchase ads on our Telegram ad channel - AnoteToday.",
+    "url": "https://anote.digital",
+    "logoUrl": "./img/logo.png",
+    "fbImg": "https://www.anonutopia.com/static/img/fb.png?v=1.0.0"
+  },
+  "login": {
+    "password": "Enter password"
+  },
+  "newAccount": {
+    "newTitle": "New Anote Account",
+    "register": "Register",
+    "importTitle": "Import Anote account",
+    "seed": "Seed words",
+    "import": "Import account",
+    "new": "New account"
+  },
+  "password": "Password",
+  "repeatPassword": "Repeat Password",
+  "main": {
+    "helpUrl": "https://t.me/AintCoin"
+  },
+  "home": {
+    "seedWarning": "Save your seed words for backup purposes. You can find them in settings. <strong><u>You are responsible for your account.</u></strong>",
+    "mineInfo": "To start mining Anote, click blue briefcase icon, connect Telegram and mine with a simple click of a button.",
+    "tab1": "AnonEuro",
+    "tab2": "Mining",
+    "tab3": "AINT",
+    "tab4": "ANOTE",
+    "tab5": "Mint ANOTE",
+    "balance": "Balance",
+    "earnings": "Accumulated earnings",
+    "currency": "AEUR",
+    "collectEarnings": "Withdraw",
+    "feeMessage": "Withdrawal fee is 10 ANOTEs",
+    "collectSuccess": "Withdrawal was successful.",
+    "aintTitle": "ANOTE Tokens",
+    "mintAintTitle": "Mint ANOTE Tokens",
+    "aintCurrency": "ANOTE",
+    "aintEarnings": "Accumulated AINT earnings",
+    "aintCollectEarnings": "Withdraw",
+    "balanceWaves": "AINT Balance",
+    "balanceAINTs": "ANOTE Balance",
+    "mineMessage": "Anote can be mined in a simple way using Telegram messenger. You can read more about mining <a href=\"https://www.anonutopia.com/beginner\" target=\"_blank\">here</a>.",
+    "stakeAintTitle": "Lock AINT For Mining",
+    "stakeAnoteTitle": "Lock ANOTE For Mining",
+    "stakeAintNodeTitle": "Lock AINT On Node"
+  },
+  "receive": {
+    "account": "Account Address",
+    "message": "Account address is copied.",
+    "qr": "QR Code"
+  },
+  "send": {
+    "feeMessage": "Transaction fee is <span id=\"feePrice\">0.001</span> <span id=\"feeAsset\">Anotes</span> no matter the amount.",
+    "amount": "Amount",
+    "amount2": "Amount ANOTEs",
+    "address": "Address",
+    "sendMessage": "The amount was sent successfully.",
+    "sendButton": "Send",
+    "currency": "Currency",
+    "firstCurrencyId": "Az4MsPQZn9RJm8adcya5RuztQ49rMGUW99Ebj56triWr",
+    "firstCurrencyName": "AnonEuro",
+    "secondCurrencyId": "Gvs59WEEXVAQiRZwisUosG7fVNr8vnzS8mjkgqotrERT",
+    "secondCurrencyName": "Kriptokuna"
+  },
+  "exchange": {
+    "from": "From Currency",
+    "to": "To Currency",
+    "exchange": "Exchange",
+    "exchangeMessage": "Exchange was successful. The amount will show soon on your account."
+  },
+  "bank": {
+    "tab1": "Mining",
+    "tab2": "AINT Miner",
+    "tab3": "Staking",
+    "tab6": "Anote Node",
+    "tab7": "Stake Anote",
+    "message": "This section is under the development and it will be available in the next version.",
+    "minedAnotes": "Mine Anotes",
+    "mine": "Mine Anotes",
+    "getCode": "Get Code",
+    "captchacode": "Captcha Code",
+    "miningCycleTitle": "Restart Mining In",
+    "miningcode": "Mining Code",
+    "miningCycle": "<u><strong>You can close the app!</strong></u><br>Mining cycle is now running. One block is around 1 minute.",
+    "telegram": "Connect With Telegram"
+  },
+  "settings": {
+    "seedWords": "Seed Words for Backup",
+    "seedWordsCopied": "Seed words are copied.",
+    "show": "Show Words",
+    "copy": "Copy Words",
+    "newPassword": "New Password",
+    "repeatNewPassword": "Repeat New Password",
+    "changePassword": "Change Password",
+    "logout": "Sign Out",
+    "deleteAccount": "Delete Account",
+    "passwordChange": "Change Password",
+    "connectTelegram": "Connect Telegram",
+    "logoutTitle": "Logging Out",
+    "referralTitle": "Referral Program",
+    "referralLink": "Invitation link",
+    "rCopyMessage": "Link is copied.",
+    "addAlias": "Alias / Nickname",
+    "newAlias": "Save Your Alias",
+    "saveAlias": "Save Alias",
+    "saveReferral": "Save Referral",
+    "yourReferral": "Your Referral",
+    "refTitle": "Your Referral"
+  },
+  "modals": {
+    "title1": "Enter Password",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "title2": "Enter Old Password"
+  },
+  "app": {
+    "lang": "en",
+    "error": "An error happened. Please try again.",
+    "collectEarnings": {
+      "notEnough": "You don't have enough to withdraw."
+    },
+    "login": {
+      "wrongPass": "Wrong password, please try again.",
+      "passRequired": "Password is required."
+    },
+    "qr": {
+      "message": "Scanning QR code will be available in the next version."
+    },
+    "changePass": {
+      "success": "Password changed successfully.",
+      "oldRequired": "Old password is required."
+    },
+    "send": {
+      "notEnough": "You don't have enough on your account, the fee is 0.001 AINT.",
+      "bothRequired": "Both fields are required.",
+      "gwNotAllowed": "You can't send to Anote BSC gateway address.",
+      "gwMsg": "<strong><u>Please notice! Gateway fee for sending to BSC chain is 0.1 ANOTE on Anote side and 0.005 BNB to withdraw on BSC side. The amount is limited to 2 anotes per withdraw.</u></strong>",
+      "gwMsgDis": "<strong><u>Please notice! Gateway has been temporarily disabled. It will be enabled again in 24 hours.</u></strong>"
+    },
+    "exchange": {
+      "currenciesSame": "Currencies can't be same.",
+      "amountRequired": "Amount is required."
+    },
+    "import": {
+      "seedRequired": "Seed words are required."
+    },
+    "bank": {
+      "wrongCaptcha": "Captcha code is wrong, please try again.",
+      "wrongCode": "Mining code is wrong, please try again.",
+      "ipError": "Sorry, there are too many miners on a single Internet connection.",
+      "otherError": "An error happened. Please unblock <a href=\"https://t.me/AnoteRobot\" target=\"_blank\">AnoteRobot</a> Telegram bot to mine."
+    },
+    "settings": {
+      "aliasRequired": "Alias field is required.",
+      "referralRequired": "Referral field is required.",
+      "aliasMinimumBalance": "You need to have at least 0.001 AINT for this.",
+      "aliasLimit": "You can only use lowercase alphanumeric characters, dot, underscore, hyphen and @."
+    },
+    "bothPassRequired": "Both passwords are required.",
+    "passwordsDontMatch": "Passwords don't match."
+  },
+  "underConstruction": "This feature is under construction and it will be available in the next version."
+}

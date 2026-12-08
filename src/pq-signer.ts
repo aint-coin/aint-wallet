@@ -14,7 +14,7 @@ import { stringToBytes, keccak, blake2b256, sha256Bytes, base58Encode, buildAddr
 // This class mirrors the @waves/signer API (transfer/invoke/alias/getBalance/login) so the
 // rest of the wallet keeps working, but signs with ML-DSA and uses the 2592-byte public key.
 
-const NODE_URL = 'http://localhost:6869';
+const NODE_URL = 'https://nodes.aintcoin.org';
 
 const TX_TYPE = {
     TRANSFER: 4,

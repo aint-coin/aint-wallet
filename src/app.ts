@@ -158,7 +158,7 @@ class Wallet {
     }
 
     initMiningSection() {
-        $.getJSON("http://localhost:6869/node/status", function (data) {
+        $.getJSON("https://nodes.aintcoin.org/node/status", function (data) {
             var currentHeight = data.blockchainHeight;
             wallet.loadWalletHeight(currentHeight);
         });
@@ -168,9 +168,9 @@ class Wallet {
 
     // updateBlocks() {
     //     console.log("updateblocks");
-    //     $.getJSON("http://localhost:6869/node/status", function (data) {
+    //     $.getJSON("https://nodes.aintcoin.org/node/status", function (data) {
     //         var currentHeight = data.blockchainHeight;
-    //         $.getJSON("http://localhost:6869/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a?key=" + wallet.address, function (data) {
+    //         $.getJSON("https://nodes.aintcoin.org/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a?key=" + wallet.address, function (data) {
     //             if (data.length > 0) {
     //                 var miningData = data[0].value;
     //                 var mdSplit = miningData.split("__")
@@ -220,7 +220,7 @@ class Wallet {
 
     loadWalletHeight(currentHeight: number) {
         if (this.walletHeight == 0) {
-            $.getJSON("http://localhost:6869/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a?key=" + wallet.address, function (data) {
+            $.getJSON("https://nodes.aintcoin.org/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a?key=" + wallet.address, function (data) {
                 if (data.length > 0) {
                     var miningData = data[0].value;
                     var mdSplit = miningData.split("__")
@@ -1455,7 +1455,7 @@ class Wallet {
     }
 
     async loadAintInfo() {
-        $.getJSON("http://localhost:6869/addresses/data/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW", function (data) {
+        $.getJSON("https://nodes.aintcoin.org/addresses/data/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW", function (data) {
             data.forEach(function (entry) {
                 if (entry.key == "%s__price") {
                     var price = parseFloat(entry.value) / 100000000;
@@ -1473,7 +1473,7 @@ class Wallet {
             });
         });
 
-        $.getJSON("http://localhost:6869/assets/balance/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW/9tZso8WvrB2YR5SA7RyCnsLcKjTZBGtQq49Js8cczeyb", function (data) {
+        $.getJSON("https://nodes.aintcoin.org/assets/balance/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW/9tZso8WvrB2YR5SA7RyCnsLcKjTZBGtQq49Js8cczeyb", function (data) {
             var total = parseFloat(data.balance) / 100000000;
             $("#aintTotal").val(total.toFixed(8));
         });
@@ -1619,11 +1619,11 @@ class Wallet {
 
     async populateTokens() {
         var tokenData;
-        await $.getJSON("http://localhost:6869/addresses/data/3ADqaKZpZrEEBSjZKqNemWrG3jzYUdUUYpi", function(data) {
+        await $.getJSON("https://nodes.aintcoin.org/addresses/data/3ADqaKZpZrEEBSjZKqNemWrG3jzYUdUUYpi", function(data) {
             tokenData = data;
         });
 
-        $.getJSON("http://localhost:6869/assets/balance/" + this.address, function(data) {
+        $.getJSON("https://nodes.aintcoin.org/assets/balance/" + this.address, function(data) {
             $.each(data.balances, function(i, b) {
                 var amount = b.balance / (10 ** b.issueTransaction.decimals);
                 var tokenListed = wallet.isTokenListed(tokenData, b.assetId);
@@ -1741,7 +1741,7 @@ class Wallet {
             });
         });
 
-        // $.getJSON("http://localhost:6869/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a", function(data){
+        // $.getJSON("https://nodes.aintcoin.org/addresses/data/3ANzidsKXn9a1s9FEbWA19hnMgV9zZ2RB9a", function(data){
         //     data.forEach(function (entry) {
         //         try {
         //             var height = entry.value.split("__")[1];
@@ -1757,13 +1757,13 @@ class Wallet {
     }
 
     async getAdNumber() {
-        $.getJSON("http://localhost:6869/addresses/data/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW/%25s__adnum", function (data) {
+        $.getJSON("https://nodes.aintcoin.org/addresses/data/3ANmnLHt8mR9c36mdfQVpBtxUs8z1mMAHQW/%25s__adnum", function (data) {
             $("#buttonCode").attr("href", "https://t.me/AnoteAds/" + data.value);
         });
     }
 
     private async checkAlias() {
-        $.getJSON("http://localhost:6869/alias/by-address/" + this.address, function (data) {
+        $.getJSON("https://nodes.aintcoin.org/alias/by-address/" + this.address, function (data) {
             if (data.length > 0) {
                 var alias = String(data[0]).replace("alias:7:", "");
                 $("#alias").val(alias);
@@ -1776,7 +1776,7 @@ class Wallet {
 
     private async populateStaking() {
         var stakingKey = "%25s__" + wallet.address;
-        $.getJSON("http://localhost:6869/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
+        $.getJSON("https://nodes.aintcoin.org/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
             var amountStaked = 0.0;
             if (data.length > 0) {
                 amountStaked = parseFloat(data[0].value.split("__")[1]) / 100000000;
@@ -1800,7 +1800,7 @@ class Wallet {
                 // console.log(wallet.aintPrice);
                 // console.log(amountFromAint);
 
-                $.getJSON("http://localhost:6869/addresses/data/3AR11vcAeEfWFMTKbcxTo79LcbH7uSmhftZ?key=" + stakingKey, function (data1) {
+                $.getJSON("https://nodes.aintcoin.org/addresses/data/3AR11vcAeEfWFMTKbcxTo79LcbH7uSmhftZ?key=" + stakingKey, function (data1) {
                     var amountStakedAint = 0.0;
                     if (data1.length > 0) {
                         amountStakedAint = parseFloat(data1[0].value.split("__")[1]) / 100000000;
@@ -1817,7 +1817,7 @@ class Wallet {
             });
         });
 
-        $.getJSON("http://localhost:6869/addresses/data/3AR11vcAeEfWFMTKbcxTo79LcbH7uSmhftZ?key=" + stakingKey, function (data) {
+        $.getJSON("https://nodes.aintcoin.org/addresses/data/3AR11vcAeEfWFMTKbcxTo79LcbH7uSmhftZ?key=" + stakingKey, function (data) {
             var amountStaked = 0.0;
             if (data.length > 0) {
                 amountStaked = parseFloat(data[0].value.split("__")[1]) / 100000000;
@@ -1825,7 +1825,7 @@ class Wallet {
             $("#stakedAmountAnote").val(amountStaked.toFixed(8));
         });
 
-        $.getJSON("http://localhost:6869/addresses/data/3AVTze8bR1SqqMKv3uLedrnqCuWpdU7GZwX", function (data) {
+        $.getJSON("https://nodes.aintcoin.org/addresses/data/3AVTze8bR1SqqMKv3uLedrnqCuWpdU7GZwX", function (data) {
             var showNodeStake = false;
             var buttonNum = 0;
             $("#dropdownMenu2").html("");
@@ -1842,7 +1842,7 @@ class Wallet {
                         $("#dropdownMenuButton2").html(this.innerHTML);
                         wallet.stakeType = this.innerHTML.replace("Node: ", "");
                         var stakingKey = "%25s__" + wallet.stakeType;
-                        $.getJSON("http://localhost:6869/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
+                        $.getJSON("https://nodes.aintcoin.org/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
                             var amountStaked = 0.0;
                             if (data.length > 0) {
                                 amountStaked = parseFloat(data[0].value.split("__")[1]) / 100000000;
@@ -1864,7 +1864,7 @@ class Wallet {
 
     private async checkReferral() {
         if (this.referral && this.referral.length > 0 && !this.referral.startsWith("3A") && this.referral != undefined) {
-            $.getJSON("http://localhost:6869/alias/by-alias/" + this.referral, function (data) {
+            $.getJSON("https://nodes.aintcoin.org/alias/by-alias/" + this.referral, function (data) {
                 if (data.address) {
                     wallet.referral = data.address;
                     localStorage.removeItem("referral");
@@ -2273,7 +2273,7 @@ $("#aintButton").on("click", function () {
 //     wallet.stakeType = "mobile";
 //     $("#dropdownMenuButton2").html("Mobile Mining");
 //     var stakingKey = "%25s__" + wallet.getAddress();
-//     $.getJSON("http://localhost:6869/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
+//     $.getJSON("https://nodes.aintcoin.org/addresses/data/3A9y1Zy78DDApbQWXKxonXxci6DvnJnnNZD?key=" + stakingKey, function (data) {
 //         var amountStaked = 0.0;
 //         if (data.length > 0) {
 //             amountStaked = parseFloat(data[0].value.split("__")[1]) / 100000000;
